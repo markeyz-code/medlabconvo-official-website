@@ -297,8 +297,8 @@ useHead({
       <div class="relative overflow-hidden rounded-[1.75rem] bg-[#0a2f42] text-white">
         <div class="absolute inset-0 site-hero-grid opacity-50" />
         <div class="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[#DE6129]/15 blur-3xl" />
-        <div class="relative grid gap-8 p-6 sm:p-9 lg:grid-cols-[.92fr_1.08fr] lg:items-center lg:p-12">
-          <div>
+        <div class="relative grid grid-cols-1 gap-8 p-6 sm:p-9 lg:grid-cols-[.92fr_1.08fr] lg:items-center lg:p-12">
+          <div class="min-w-0">
             <p class="site-eyebrow !text-white/65">LabCast · Audio & video</p>
             <h2 class="site-display mt-3 text-[clamp(1.9rem,4vw,3.4rem)] !text-white">The conversations the lab deserves.</h2>
             <p class="mt-3 max-w-lg text-[0.9rem] leading-7 text-white/60">
@@ -317,7 +317,7 @@ useHead({
             </div>
           </div>
 
-          <div v-if="spotlightEpisode" class="relative">
+          <div v-if="spotlightEpisode" class="relative min-w-0">
             <div class="overflow-hidden rounded-[1.25rem] border border-white/15 bg-white/5 p-2">
               <div class="aspect-[16/10] overflow-hidden rounded-xl">
                 <SiteMedia :src="spotlightEpisode.thumbnailUrl || spotlightEpisode.image" :alt="spotlightEpisode.title" label="LabCast episode" icon="lucide:mic" />

@@ -67,12 +67,12 @@
         <h2 class="text-lg md:text-xl text-center font-extrabold text-gray-900">
           Transform Your Internship or Service Year. Transform Your Future!
         </h2>
-        <div class="overflow-hidden">
-          <div class="mx-auto max-w-7xl px-6 pb-32 pt-36 sm:pt-60 lg:px-8 lg:pt-32 -mt-48 lg:-mt-0 md:-mt-0 sm:-mt-0">
-            <div class="mx-auto max-w-2xl gap-x-14 lg:mx-0 lg:flex lg:max-w-none lg:items-center">
+        <div class="w-full min-w-0 overflow-hidden">
+          <div class="mx-auto w-full min-w-0 max-w-7xl px-6 pb-32 pt-36 sm:pt-60 lg:px-8 lg:pt-32 -mt-48 lg:-mt-0 md:-mt-0 sm:-mt-0">
+            <div class="mx-auto min-w-0 max-w-2xl gap-x-14 lg:mx-0 lg:flex lg:max-w-none lg:items-center">
               <div class="mt-14 flex justify-end gap-8 sm:-mt-44 sm:justify-start sm:pl-0 lg:mt-0 lg:pl-0">
                <!-- 1 -->
-               <div class="w-44 flex-none space-y-8 pt-32 sm:pt-0">
+               <div class="w-28 flex-none space-y-8 pt-32 sm:w-44 sm:pt-0">
                 <div class="relative">
                     <img src="@/assets/img/lab-coats3.jpg" alt=""
                       class="aspect-[2/3] w-full rounded-xl bg-gray-900/5 object-cover shadow-sm border border-slate-100">
@@ -123,7 +123,7 @@
                   </div>
                 </div>
                 <!-- 4 -->
-                <div class="w-44 flex-none space-y-8 pt-32 sm:pt-0">
+                <div class="w-28 flex-none space-y-8 pt-32 sm:w-44 sm:pt-0">
                   <div class="relative">
                     <img src="@/assets/img/lab-coats1.jpg" alt=""
                       class="aspect-[2/3] w-full rounded-xl bg-gray-900/5 object-cover shadow-sm border border-slate-100">
