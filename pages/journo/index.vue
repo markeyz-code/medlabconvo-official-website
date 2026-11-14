@@ -30,6 +30,14 @@ const filters = computed(() => ['All', ...new Set(published.value.map((pub: any)
 const filteredArchive = computed(() => activeFilter.value === 'All' ? archive.value : archive.value.filter((pub: any) => pub.category === activeFilter.value))
 const paginatedArchive = computed(() => filteredArchive.value)
 
+const metrics = computed(() => [
+  { label: 'Publications', value: publications.value.length },
+  { label: 'Total reads', value: publications.value.reduce((sum: number, article: any) => sum + (article.viewCount || 0), 0) },
+  { label: 'Likes', value: publications.value.reduce((sum: number, article: any) => sum + (article.likesCount || 0), 0) },
+  { label: 'Comments', value: publications.value.reduce((sum: number, article: any) => sum + (article.commentsCount || 0), 0) },
+])
+const formatMetric = (value: number) => new Intl.NumberFormat('en-US').format(value || 0)
+
 const formatDate = (value?: string) => value ? new Date(value).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'Recently'
 const articleLink = (article: any) => `/journo/${article.slug}`
 
@@ -129,6 +137,20 @@ useHead({
           <h2 class="text-xl font-bold text-[#0a202b]">The next issue is being written.</h2>
           <p class="mt-2 text-[12px] text-[#5f7482]">New research and perspectives will appear here soon.</p>
         </div>
+      </div>
+    </section>
+
+
+    <!-- Journo metrics -->
+    <section class="border-b border-[#e4ebf0] bg-[#f7f9f8]">
+      <div class="site-container py-8">
+        <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div v-for="metric in metrics" :key="metric.label" class="rounded-xl border border-[#e4ebf0] bg-white px-4 py-4">
+            <p class="text-[1.45rem] font-bold tracking-[-0.04em] text-[#0a202b]">{{ formatMetric(metric.value) }}</p>
+            <p class="mt-1 text-[9px] font-bold uppercase tracking-[0.1em] text-[#8a9ba5]">{{ metric.label }}</p>
+          </div>
+        </div>
+        <p class="mt-3 text-[9.5px] text-[#8a9ba5]">Live totals across every Journo publication.</p>
       </div>
     </section>
 
