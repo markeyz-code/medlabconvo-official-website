@@ -139,6 +139,7 @@ import { useGetProgram } from '@/composables/modules/programs/useGetProgram'
 import { useSubmitApplication } from '@/composables/modules/programs/useSubmitApplication'
 import { useCustomToast } from '@/composables/core/useCustomToast'
 import { isProgramOpen } from '@/utils/programs'
+import { useAttribution } from '@/composables/core/useAttribution'
 import { upload_api } from '@/api_factory/core/upload'
 import SiteHero from '@/components/site/SiteHero.vue'
 import SiteMedia from '@/components/site/SiteMedia.vue'
@@ -149,6 +150,7 @@ const { showToast } = useCustomToast()
 const { program, loading: loadingProgram, getProgram } = useGetProgram()
 const { loading: submitting, error: submitError, success, submitApplication } = useSubmitApplication()
 
+const { getAttribution } = useAttribution()
 const formData = ref<Record<string, any>>({})
 const uploadingFields = ref<Record<string, boolean>>({})
 const formError = ref('')
@@ -271,7 +273,8 @@ const handleSubmit = async () => {
 
   const payload = {
     applicantEmail: email,
-    responses
+    responses,
+    attribution: getAttribution(route.path, 'program_application'),
   }
 
   try {

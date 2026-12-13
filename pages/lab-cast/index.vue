@@ -5,6 +5,7 @@ import SiteHero from '@/components/site/SiteHero.vue'
 import SiteMedia from '@/components/site/SiteMedia.vue'
 import SiteSectionHeader from '@/components/site/SiteSectionHeader.vue'
 import SiteCta from '@/components/site/SiteCta.vue'
+import ConvoSubscribe from '@/components/site/ConvoSubscribe.vue'
 
 const { labcasts, loading } = useGetLabCasts()
 const activeSeason = ref('All')
@@ -150,6 +151,19 @@ useHead({
     <section class="site-container py-10 sm:py-14">
       <div class="overflow-hidden rounded-[1.5rem] bg-[#0a2f42] p-2">
         <LabCastVideo />
+      </div>
+    </section>
+
+    <section class="site-container py-10 sm:py-14">
+      <div class="overflow-hidden rounded-[1.5rem] border border-[#e4ebf0] bg-white">
+        <div class="grid gap-6 p-6 sm:p-8 lg:grid-cols-[1fr_1.1fr] lg:items-center">
+          <div>
+            <p class="site-eyebrow">Never miss an episode</p>
+            <h2 class="mt-2 text-[1.8rem] font-bold tracking-[-0.04em] text-[#0a202b]">LabCast, delivered.</h2>
+            <p class="mt-2 max-w-md text-[12.5px] leading-6 text-[#5f7482]">Get new episodes and the conversations worth following in the same MedLabConvo mailing list.</p>
+          </div>
+          <ConvoSubscribe title="New LabCast episodes by email." description="One subscription for LabCast, Journo, programmes and community updates." button-label="Get LabCast updates" />
+        </div>
       </div>
     </section>
 

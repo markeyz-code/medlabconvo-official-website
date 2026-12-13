@@ -52,6 +52,7 @@ export type FormResponse = {
 export type SubmitFormData = {
   submitterEmail?: string
   responses: FormResponse[]
+  attribution?: Record<string, any>
 }
 
 export type FormSubmission = {

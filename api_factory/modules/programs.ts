@@ -80,6 +80,7 @@ export type FormResponse = {
 export type SubmitApplicationData = {
   applicantEmail: string
   responses: FormResponse[]
+  attribution?: Record<string, any>
 }
 
 export type ProgramApplication = {

@@ -10,6 +10,7 @@ const router = useRouter()
 
 const { fetchFormByToken: fetchFormByTokenUtil } = useFetchFormByToken()
 const { submitForm: submitFormUtil } = useSubmitFormByToken()
+const { getAttribution } = useAttribution()
 
 const slug = computed(() => route.params.slug as string)
 
@@ -59,6 +60,7 @@ const handleSubmit = async (responses: FormResponse[], email?: string) => {
     const payload: SubmitFormPayload = {
       responses,
       submitterEmail: email || undefined,
+      attribution: getAttribution(route.path, 'form_submission'),
     }
     const submission: any = await submitFormUtil(slug.value, payload)
 

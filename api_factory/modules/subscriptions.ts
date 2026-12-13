@@ -12,6 +12,8 @@ export type Subscription = {
 
 export type CreateSubscriptionData = {
   email: string
+  subscribedTo?: string[]
+  attribution?: Record<string, any>
 }
 
 // API Factory
