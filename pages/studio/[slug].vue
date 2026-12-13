@@ -11,7 +11,7 @@ const messageBody = ref('')
 const messageTitle = ref('')
 const replyDrafts = ref<Record<string, string>>({})
 const posting = ref(false)
-const labels: Record<string, string> = { note: 'Note', chat: 'Conversation', live: 'Live session', recording: 'Recording' }
+const labels: Record<string, string> = { note: 'Note', chat: 'Conversation', live: 'Live session', recording: 'Recording', podcast: 'Podcast', video: 'Video' }
 const date = computed(() => item.value?.publishedAt || item.value?.scheduledAt)
 const formattedDate = computed(() => date.value ? new Date(date.value).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : '')
 
@@ -59,6 +59,7 @@ const postReply = async (threadId: string) => {
         <span class="text-[10px] text-[#8a9ba5]">{{ formattedDate }}</span>
       </div>
       <h1 class="mt-4 text-[clamp(2rem,4vw,3.2rem)] font-bold leading-[1.08] tracking-[-0.045em] text-[#0a202b]">{{ item.title }}</h1>
+      <p v-if="item.subtitle" class="mt-3 text-[1rem] leading-7 text-[#5f7482]">{{ item.subtitle }}</p>
       <p v-if="item.participants?.length" class="mt-3 text-[11px] font-semibold text-[#27628C]">{{ item.participants.join(' · ') }}</p>
       <div v-if="item.coverImage" class="mt-7 overflow-hidden rounded-2xl border border-[#e4ebf0]"><img :src="item.coverImage" :alt="item.title" class="w-full object-cover" /></div>
 
@@ -68,8 +69,8 @@ const postReply = async (threadId: string) => {
         <p v-else class="mt-2 text-[12px] text-[#5f7482]">Stream link will appear here.</p>
       </div>
 
-      <div v-if="item.type === 'recording' && item.mediaUrl" class="mt-8">
-        <video v-if="item.mediaUrl.match(/\.(mp4|webm|mov)(\?|$)/i)" :src="item.mediaUrl" controls class="w-full rounded-2xl border border-[#e4ebf0]" />
+      <div v-if="['recording', 'podcast', 'video'].includes(item.type) && item.mediaUrl" class="mt-8">
+        <video v-if="item.type === 'video' || item.mediaUrl.match(/\.(mp4|webm|mov)(\?|$)/i)" :src="item.mediaUrl" controls class="w-full rounded-2xl border border-[#e4ebf0]" />
         <audio v-else :src="item.mediaUrl" controls class="w-full" />
       </div>
 

@@ -1,6 +1,6 @@
 import { GATEWAY_ENDPOINT } from '../axios.config'
 
-export type StudioType = 'note' | 'chat' | 'live' | 'recording'
+export type StudioType = 'note' | 'chat' | 'live' | 'recording' | 'podcast' | 'video'
 
 export type StudioItem = {
   _id: string
@@ -8,6 +8,7 @@ export type StudioItem = {
   title: string
   slug: string
   body?: string
+  subtitle?: string
   coverImage?: string
   mediaUrl?: string
   streamUrl?: string

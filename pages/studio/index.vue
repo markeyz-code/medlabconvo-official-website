@@ -13,9 +13,11 @@ const tabs = [
   { key: 'chat', label: 'Conversations' },
   { key: 'live', label: 'Live' },
   { key: 'recording', label: 'Recordings' },
+  { key: 'podcast', label: 'Podcasts' },
+  { key: 'video', label: 'Videos' },
 ] as const
 
-const labels: Record<string, string> = { note: 'Note', chat: 'Conversation', live: 'Live', recording: 'Recording' }
+const labels: Record<string, string> = { note: 'Note', chat: 'Conversation', live: 'Live', recording: 'Recording', podcast: 'Podcast', video: 'Video' }
 const filtered = computed(() => active.value === 'all' ? items.value : items.value.filter(item => item.type === active.value))
 const formatDate = (value?: string) => value ? new Date(value).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : ''
 
