@@ -73,6 +73,11 @@ const postReply = async (threadId: string) => {
         <audio v-else :src="item.mediaUrl" controls class="w-full" />
       </div>
 
+      <div v-if="item.type === 'note' && item.mediaUrl" class="mt-7">
+        <video v-if="item.mediaUrl.match(/\.(mp4|webm|mov)(\?|$)/i)" :src="item.mediaUrl" controls class="w-full rounded-2xl border border-[#e4ebf0]" />
+        <img v-else :src="item.mediaUrl" alt="" class="w-full rounded-2xl border border-[#e4ebf0]" />
+      </div>
+
       <div v-if="item.body" class="mt-8 whitespace-pre-line text-[1.02rem] leading-8 text-[#283f4d]">{{ item.body }}</div>
 
       <section v-if="item.type === 'chat'" class="mt-10 border-t border-[#e4ebf0] pt-6">
