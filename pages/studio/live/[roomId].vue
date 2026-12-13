@@ -119,7 +119,7 @@ useHead({ title: room.value?.title ? `${room.value.title} | Live studio` : 'Live
       <div class="mt-7 rounded-2xl border border-white/10 bg-white/[0.04] p-5">
         <label class="text-[10px] font-semibold text-white/50">Your name</label>
         <input v-model="name" class="mt-1.5 h-11 w-full rounded-lg border border-white/10 bg-white/[0.06] px-3 text-sm text-white outline-none focus:border-[#f1a37f]/60" placeholder="How guests will see you" />
-        <button class="mt-3 flex h-11 w-full items-center justify-center rounded-lg bg-[#DE6129] text-sm font-bold disabled:opacity-50" :disabled="joining || !name.trim()" @click="join">{{ joining ? 'Joining…' : 'Join studio' }}</button>
+        <button class="mt-3 flex h-11 w-full items-center justify-center rounded-lg bg-[#27628C] text-sm font-bold hover:bg-[#1F5378] disabled:opacity-50" :disabled="joining || !name.trim()" @click="join">{{ joining ? 'Joining…' : 'Join studio' }}</button>
       </div>
       <p class="mt-3 text-[9px] text-white/25">By joining you allow camera and microphone access.</p>
     </div>

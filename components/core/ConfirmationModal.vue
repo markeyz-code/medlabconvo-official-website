@@ -10,7 +10,7 @@
                         class="px-4 py-2 rounded text-gray-700 bg-gray-200 hover:bg-gray-300">
                         Cancel
                     </button>
-                    <button @click="confirm" class="px-4 py-2 rounded text-white bg-blue-500 hover:bg-blue-600">
+                    <button @click="confirm" class="px-4 py-2 rounded text-white bg-[#27628C] hover:bg-[#1F5378]">
                         Continue
                     </button>
                 </div>
