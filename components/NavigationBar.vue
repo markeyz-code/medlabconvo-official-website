@@ -114,6 +114,7 @@ const isOpen = ref(false)
 const navigation = [
   { name: 'Journo', href: '/journo' },
   { name: 'LabCast', href: '/lab-cast' },
+  { name: 'Studio', href: '/studio' },
   { name: 'Programs', href: '/programs' },
   { name: 'Community', href: '/community' },
   { name: 'Shop', href: '/products' },
