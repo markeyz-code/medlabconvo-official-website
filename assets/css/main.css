@@ -432,3 +432,16 @@ button[class*='bg-[#de6129]'] {
   border-color: var(--site-brand) !important;
   color: #fff !important;
 }
+
+/* Article audio and video blocks */
+.article-prose [data-media-block] {
+  margin: 1.75rem 0;
+}
+.article-prose [data-media-block] audio,
+.article-prose [data-media-block] video {
+  display: block;
+  width: 100%;
+  border: 1px solid #e4ebf0;
+  border-radius: 12px;
+  background: #f7f9f8;
+}
