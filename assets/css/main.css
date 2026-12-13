@@ -417,8 +417,8 @@ body {
 .article-prose .journo-cta:hover { background: #033958; }
 
 /* All accent buttons use the MedLabConvo brand blue. */
-.site-btn-accent {
-  background: var(--site-brand);
-  color: #fff;
+.site-btn.site-btn-accent {
+  background: var(--site-brand) !important;
+  color: #fff !important;
 }
-.site-btn-accent:hover { background: var(--site-brand-deep); }
+.site-btn.site-btn-accent:hover { background: var(--site-brand-deep) !important; }
