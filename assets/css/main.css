@@ -398,3 +398,20 @@ body {
 .site-section .grid { min-width: 0; }
 .site-container .grid > *,
 .site-section .grid > * { min-width: 0; }
+
+/* Journo inline CTA blocks */
+.article-prose .journo-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 1.75rem 0;
+  border-radius: 8px;
+  background: #27628C;
+  padding: 0.8rem 1.2rem;
+  color: #fff !important;
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none !important;
+}
+.article-prose .journo-cta:hover { background: #033958; }

@@ -80,7 +80,7 @@
             </div>
 
             <!-- Comments -->
-            <section class="mt-12 border-t border-[#e4ebf0] pt-8">
+            <section v-if="publication.commentsEnabled !== false" class="mt-12 border-t border-[#e4ebf0] pt-8">
               <div class="flex items-center justify-between gap-3">
                 <div>
                   <p class="site-eyebrow">Discourse</p>
@@ -141,6 +141,11 @@
                 <p class="text-[12px] font-semibold text-[#0a202b]">Start the discourse.</p>
                 <p class="mt-1 text-[10.5px] text-[#8a9ba5]">A considered perspective is always welcome.</p>
               </div>
+            </section>
+            <section v-else class="mt-12 border-t border-[#e4ebf0] pt-8">
+              <p class="site-eyebrow">Discourse</p>
+              <h2 class="mt-2 text-[1.35rem] font-bold tracking-[-0.03em] text-[#0a202b]">Comments are closed.</h2>
+              <p class="mt-1.5 text-[12px] leading-6 text-[#5f7482]">Discussion is turned off for this publication.</p>
             </section>
           </div>
 
@@ -218,7 +223,12 @@ const threadedComments = computed(() => {
     replies: comments.value
       .filter((c: any) => c.parentId === parent._id)
       .sort((a: any, b: any) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())
-  })).sort((a: any, b: any) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+  })).sort((a: any, b: any) => {
+    const order = publication.value?.commentOrder || 'top'
+    if (order === 'oldest') return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
+    if (order === 'newest') return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+    return (b.likesCount || 0) - (a.likesCount || 0) || new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+  })
 })
 
 onMounted(async () => {
