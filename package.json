@@ -33,6 +33,7 @@
     "canvas-confetti": "^1.9.3",
     "html-to-image": "^1.11.13",
     "jspdf": "^3.0.2",
+    "livekit-client": "^2.26.3",
     "lucide-vue-next": "^0.483.0",
     "socket.io-client": "^4.8.1",
     "vue-youtube-embed": "^2.2.2",

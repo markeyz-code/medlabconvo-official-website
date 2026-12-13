@@ -1,15 +1,13 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onBeforeUnmount, nextTick } from 'vue'
-import { io, type Socket } from 'socket.io-client'
+import { Room, RoomEvent, Track } from 'livekit-client'
 import { liveStudio_api } from '@/api_factory/modules/liveStudio'
 import { useCustomToast } from '@/composables/core/useCustomToast'
 
 definePageMeta({ layout: false })
-
 const route = useRoute()
 const { showToast } = useCustomToast()
 const roomId = String(route.params.roomId)
-const apiBase = (import.meta.env.VITE_BASE_URL as string) || ''
 const room = ref<any>(null)
 const loading = ref(true)
 const closed = ref(false)
@@ -21,78 +19,65 @@ const localVideo = ref<HTMLVideoElement | null>(null)
 const peers = ref<any[]>([])
 const audioOn = ref(true)
 const videoOn = ref(true)
-const socket = ref<Socket | null>(null)
-let pcs = new Map<string, RTCPeerConnection>()
+let lkRoom: Room | null = null
 
 const attachLocal = () => nextTick(() => { if (localVideo.value && localStream.value) localVideo.value.srcObject = localStream.value })
-const makePeer = (socketId: string, initiator: boolean) => {
-  if (!localStream.value) return null
-  const existing = pcs.get(socketId)
-  if (existing) return existing
-  const pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] })
-  pcs.set(socketId, pc)
-  localStream.value.getTracks().forEach(track => pc.addTrack(track, localStream.value!))
-  pc.onicecandidate = e => { if (e.candidate) socket.value?.emit('live:signal', { to: socketId, signal: { candidate: e.candidate } }) }
-  pc.ontrack = e => { const peer = peers.value.find(p => p.socketId === socketId); if (peer) peer.stream = e.streams[0] }
-  pc.onconnectionstatechange = () => { if (['failed', 'closed'].includes(pc.connectionState)) { peers.value = peers.value.filter(p => p.socketId !== socketId); pcs.delete(socketId) } }
-  if (initiator) pc.createOffer().then(async offer => { await pc.setLocalDescription(offer); socket.value?.emit('live:signal', { to: socketId, signal: { sdp: pc.localDescription } }) })
-  return pc
+const updateLocalStream = () => {
+  if (!lkRoom) return
+  const tracks: MediaStreamTrack[] = []
+  const cam = lkRoom.localParticipant.getTrackPublication(Track.Source.Camera)?.track
+  const mic = lkRoom.localParticipant.getTrackPublication(Track.Source.Microphone)?.track
+  if (cam) tracks.push(cam.mediaStreamTrack)
+  if (mic) tracks.push(mic.mediaStreamTrack)
+  localStream.value = tracks.length ? new MediaStream(tracks) : null
+  attachLocal()
 }
+const updatePeers = () => {
+  if (!lkRoom) return
+  peers.value = [...lkRoom.remoteParticipants.values()].map(participant => {
+    const screen = participant.getTrackPublication(Track.Source.ScreenShare)?.track
+    const camera = participant.getTrackPublication(Track.Source.Camera)?.track
+    const mic = participant.getTrackPublication(Track.Source.Microphone)?.track
+    const tracks: MediaStreamTrack[] = []
+    if (screen) tracks.push(screen.mediaStreamTrack)
+    else if (camera) tracks.push(camera.mediaStreamTrack)
+    if (mic) tracks.push(mic.mediaStreamTrack)
+    return { socketId: participant.identity, name: participant.name || 'Guest', stream: tracks.length ? new MediaStream(tracks) : null, audio: participant.isMicrophoneEnabled, video: participant.isCameraEnabled }
+  })
+}
+const sync = () => { updateLocalStream(); updatePeers() }
 
 const join = async () => {
   if (!name.value.trim()) return
   joining.value = true
   try {
-    localStream.value = await navigator.mediaDevices.getUserMedia({ audio: true, video: true })
-    attachLocal()
-    socket.value = io(apiBase, { transports: ['websocket'] })
-    socket.value.on('connect', () => socket.value?.emit('live:join', { roomId, name: name.value.trim(), role: 'guest' }))
-    socket.value.on('live:joined', (payload: any) => {
-      joined.value = true
-      peers.value = (payload.peers || []).map((p: any) => ({ ...p, stream: null }))
-      nextTick(attachLocal)
-      for (const peer of payload.peers || []) makePeer(peer.socketId, true)
-    })
-    socket.value.on('live:peer-joined', (peer: any) => { if (!peers.value.find(p => p.socketId === peer.socketId)) peers.value.push({ ...peer, stream: null }) })
-    socket.value.on('live:peer-left', ({ socketId }: any) => { peers.value = peers.value.filter(p => p.socketId !== socketId); pcs.get(socketId)?.close(); pcs.delete(socketId) })
-    socket.value.on('live:peer-state', (peer: any) => { const found = peers.value.find(p => p.socketId === peer.socketId); if (found) Object.assign(found, peer) })
-    socket.value.on('live:signal', async ({ from, signal }: any) => {
-      let pc = pcs.get(from)
-      if (!pc) pc = makePeer(from, false) as RTCPeerConnection
-      if (!pc) return
-      if (signal.sdp) {
-        await pc.setRemoteDescription(new RTCSessionDescription(signal.sdp))
-        if (signal.sdp.type === 'offer') {
-          const answer = await pc.createAnswer()
-          await pc.setLocalDescription(answer)
-          socket.value?.emit('live:signal', { to: from, signal: { sdp: pc.localDescription } })
-        }
-      } else if (signal.candidate) await pc.addIceCandidate(new RTCIceCandidate(signal.candidate)).catch(() => {})
-    })
-    socket.value.on('live:error', ({ message }: any) => showToast({ title: 'Studio closed', message, toastType: 'error' }))
-  } catch {
-    showToast({ title: 'Camera unavailable', message: 'Allow camera and microphone access to join.', toastType: 'error' })
+    const auth = await liveStudio_api.$_get_guest_token({ roomName: roomId, name: name.value.trim() })
+    if (auth.data?.closed) { closed.value = true; return }
+    lkRoom = new Room({ adaptiveStream: true, dynacast: true })
+    ;[RoomEvent.ParticipantConnected, RoomEvent.ParticipantDisconnected, RoomEvent.TrackSubscribed, RoomEvent.TrackUnsubscribed, RoomEvent.TrackMuted, RoomEvent.TrackUnmuted, RoomEvent.LocalTrackPublished, RoomEvent.LocalTrackUnpublished, RoomEvent.ActiveSpeakersChanged].forEach(event => lkRoom!.on(event, sync))
+    await lkRoom.connect(auth.data.url, auth.data.token)
+    await lkRoom.localParticipant.setCameraEnabled(true).catch(() => {})
+    await lkRoom.localParticipant.setMicrophoneEnabled(true).catch(() => {})
+    joined.value = true
+    sync()
+  } catch (error: any) {
+    showToast({ title: 'Could not join', message: error?.response?.data?.message || 'The studio may have closed.', toastType: 'error' })
   } finally { joining.value = false }
 }
 
-const toggleAudio = () => {
-  if (!localStream.value) return
+const toggleAudio = async () => {
+  if (!lkRoom) return
   audioOn.value = !audioOn.value
-  localStream.value.getAudioTracks().forEach(t => t.enabled = audioOn.value)
-  socket.value?.emit('live:media-state', { audio: audioOn.value })
+  await lkRoom.localParticipant.setMicrophoneEnabled(audioOn.value)
 }
-const toggleVideo = () => {
-  if (!localStream.value) return
+const toggleVideo = async () => {
+  if (!lkRoom) return
   videoOn.value = !videoOn.value
-  localStream.value.getVideoTracks().forEach(t => t.enabled = videoOn.value)
-  socket.value?.emit('live:media-state', { video: videoOn.value })
+  await lkRoom.localParticipant.setCameraEnabled(videoOn.value)
 }
 const leave = () => {
-  socket.value?.emit('live:leave')
-  socket.value?.disconnect()
-  localStream.value?.getTracks().forEach(t => t.stop())
-  pcs.forEach(pc => pc.close())
-  pcs.clear()
+  lkRoom?.disconnect(); lkRoom = null
+  localStream.value?.getTracks().forEach(t => t.stop()); localStream.value = null
   peers.value = []
   joined.value = false
 }
