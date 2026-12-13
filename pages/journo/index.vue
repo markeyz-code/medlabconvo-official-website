@@ -86,8 +86,8 @@ useHead({
         </div>
 
         <template v-else-if="featured">
-          <div class="grid gap-5 lg:grid-cols-[1.15fr_.85fr]">
-            <article class="site-card group overflow-hidden">
+          <div class="grid gap-5 lg:grid-cols-[1.15fr_.85fr] lg:items-start">
+            <article class="site-card group self-start overflow-hidden">
               <NuxtLink :to="articleLink(featured)" class="relative block aspect-[16/9] overflow-hidden">
                 <SiteMedia :src="featured.coverImage" :alt="featured.title" :label="featured.category || 'Journo'" icon="lucide:newspaper" />
                 <span class="absolute left-4 top-4 rounded-full bg-white/95 px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.12em] text-[#27628C]">Featured</span>
