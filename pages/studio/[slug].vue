@@ -8,6 +8,8 @@ const loading = ref(true)
 const messages = ref<any[]>([])
 const messageName = ref('')
 const messageBody = ref('')
+const messageTitle = ref('')
+const replyDrafts = ref<Record<string, string>>({})
 const posting = ref(false)
 const labels: Record<string, string> = { note: 'Note', chat: 'Conversation', live: 'Live session', recording: 'Recording' }
 const date = computed(() => item.value?.publishedAt || item.value?.scheduledAt)
@@ -23,13 +25,25 @@ onMounted(async () => {
     }
   } finally { loading.value = false }
 })
+const threads = computed(() => messages.value.filter((message: any) => !message.parentId))
+const repliesFor = (id: string) => messages.value.filter((message: any) => message.parentId === id)
 const postMessage = async () => {
   if (!item.value?._id || !messageName.value.trim() || !messageBody.value.trim()) return
   posting.value = true
   try {
-    const res = await studio_api.$_add_message(item.value._id, { name: messageName.value.trim(), body: messageBody.value.trim() })
+    const res = await studio_api.$_add_message(item.value._id, { name: messageName.value.trim(), title: messageTitle.value.trim(), body: messageBody.value.trim() })
     messages.value.push(res.data)
     messageBody.value = ''
+    messageTitle.value = ''
+  } finally { posting.value = false }
+}
+const postReply = async (threadId: string) => {
+  if (!item.value?._id || !messageName.value.trim() || !replyDrafts.value[threadId]?.trim()) return
+  posting.value = true
+  try {
+    const res = await studio_api.$_add_message(item.value._id, { name: messageName.value.trim(), body: replyDrafts.value[threadId].trim(), parentId: threadId })
+    messages.value.push(res.data)
+    replyDrafts.value[threadId] = ''
   } finally { posting.value = false }
 }
 </script>
@@ -62,20 +76,38 @@ const postMessage = async () => {
       <div v-if="item.body" class="mt-8 whitespace-pre-line text-[1.02rem] leading-8 text-[#283f4d]">{{ item.body }}</div>
 
       <section v-if="item.type === 'chat'" class="mt-10 border-t border-[#e4ebf0] pt-6">
-        <h2 class="text-[1.15rem] font-bold text-[#0a202b]">The thread</h2>
-        <div class="mt-4 space-y-3">
-          <div v-for="message in messages" :key="message._id" class="rounded-xl border border-[#e4ebf0] bg-[#fbfcfc] p-4">
-            <p class="text-[10px] font-bold text-[#27628C]">{{ message.name }}</p>
-            <p class="mt-1 whitespace-pre-line text-[12px] leading-6 text-[#3b5361]">{{ message.body }}</p>
-          </div>
-          <p v-if="!messages.length" class="rounded-xl border border-dashed border-[#e4ebf0] px-4 py-6 text-center text-[11px] text-[#8a9ba5]">Be the first to reply to this thread.</p>
+        <div class="flex items-center justify-between gap-3">
+          <h2 class="text-[1.15rem] font-bold text-[#0a202b]">Threads</h2>
+          <span class="site-chip">{{ threads.length }} threads</span>
         </div>
-        <div class="mt-4 rounded-xl border border-[#e4ebf0] bg-[#fbfcfc] p-4">
-          <input v-model="messageName" class="h-9 w-full rounded-lg border border-[#dfe7ee] bg-white px-3 text-[11px] outline-none focus:border-[#27628C]/40" placeholder="Your name" />
-          <textarea v-model="messageBody" rows="3" class="mt-2 w-full resize-y rounded-lg border border-[#dfe7ee] bg-white px-3 py-2.5 text-[12px] leading-6 outline-none placeholder:text-[#b6c2cd] focus:border-[#27628C]/40" placeholder="Add to the conversation…" />
-          <button type="button" class="site-btn site-btn-primary mt-2 min-h-0 px-4 py-2 text-[10.5px]" :disabled="posting || !messageName.trim() || !messageBody.trim()" @click="postMessage">{{ posting ? 'Posting…' : 'Post message' }}</button>
+        <div class="mt-4 space-y-3">
+          <article v-for="thread in threads" :key="thread._id" class="rounded-xl border border-[#e4ebf0] bg-white p-4">
+            <p class="text-[9px] font-bold uppercase tracking-[0.1em] text-[#27628C]">{{ thread.name }}</p>
+            <h3 v-if="thread.title" class="mt-1 text-[13px] font-bold text-[#0a202b]">{{ thread.title }}</h3>
+            <p class="mt-1 whitespace-pre-line text-[12px] leading-6 text-[#3b5361]">{{ thread.body }}</p>
+            <img v-if="thread.mediaUrl" :src="thread.mediaUrl" alt="" class="mt-3 max-h-72 rounded-lg object-cover" />
+            <div v-if="repliesFor(thread._id).length" class="mt-3 space-y-2 border-l-2 border-[#eef2f5] pl-3">
+              <div v-for="reply in repliesFor(thread._id)" :key="reply._id" class="rounded-lg bg-[#fbfcfc] px-3 py-2">
+                <p class="text-[9px] font-bold text-[#5f7482]">{{ reply.name }}</p>
+                <p class="mt-0.5 whitespace-pre-line text-[10.5px] leading-5 text-[#5f7482]">{{ reply.body }}</p>
+              </div>
+            </div>
+            <div class="mt-3 flex items-center gap-2">
+              <input v-model="replyDrafts[thread._id]" class="h-8 flex-1 rounded-md border border-[#dfe7ee] px-2 text-[10px] outline-none focus:border-[#27628C]/40" placeholder="Reply to this thread…" @keyup.enter="postReply(thread._id)" />
+              <button type="button" class="site-btn site-btn-ghost min-h-0 px-3 py-1.5 text-[9.5px]" :disabled="posting || !replyDrafts[thread._id]?.trim()" @click="postReply(thread._id)">Reply</button>
+            </div>
+          </article>
+          <p v-if="!threads.length" class="rounded-xl border border-dashed border-[#e4ebf0] px-4 py-6 text-center text-[11px] text-[#8a9ba5]">Start the first thread below.</p>
+        </div>
+        <div class="mt-5 rounded-xl border border-[#e4ebf0] bg-[#fbfcfc] p-4">
+          <p class="text-[10px] font-bold uppercase tracking-[0.1em] text-[#27628C]">Start a new thread</p>
+          <input v-model="messageName" class="mt-2 h-9 w-full rounded-lg border border-[#dfe7ee] bg-white px-3 text-[11px] outline-none focus:border-[#27628C]/40" placeholder="Your name" />
+          <input v-model="messageTitle" class="mt-2 h-9 w-full rounded-lg border border-[#dfe7ee] bg-white px-3 text-[11px] outline-none focus:border-[#27628C]/40" placeholder="Thread title" />
+          <textarea v-model="messageBody" rows="3" class="mt-2 w-full resize-y rounded-lg border border-[#dfe7ee] bg-white px-3 py-2.5 text-[12px] leading-6 outline-none placeholder:text-[#b6c2cd] focus:border-[#27628C]/40" placeholder="What do you want to discuss?" />
+          <button type="button" class="site-btn site-btn-primary mt-2 min-h-0 px-4 py-2 text-[10.5px]" :disabled="posting || !messageName.trim() || !messageBody.trim()" @click="postMessage">{{ posting ? 'Posting…' : 'Post thread' }}</button>
         </div>
       </section>
+
       <div v-if="item.tags?.length" class="mt-8 flex flex-wrap gap-1.5"><span v-for="tag in item.tags" :key="tag" class="rounded-full bg-[#eef5f9] px-2.5 py-1 text-[9px] font-semibold text-[#27628C]">{{ tag }}</span></div>
     </section>
     <section v-else class="site-container py-20"><div class="site-card mx-auto max-w-lg p-8 text-center"><h1 class="text-lg font-bold">This update could not be found.</h1><NuxtLink to="/studio" class="site-btn site-btn-primary mt-5">Back to Studio</NuxtLink></div></section>

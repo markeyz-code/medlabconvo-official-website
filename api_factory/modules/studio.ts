@@ -25,5 +25,5 @@ export const studio_api = {
   $_get_public: () => GATEWAY_ENDPOINT.get('/studio/public'),
   $_get_public_by_slug: (slug: string) => GATEWAY_ENDPOINT.get(`/studio/public/${slug}`),
   $_get_messages: (id: string) => GATEWAY_ENDPOINT.get(`/studio/public/${id}/messages`),
-  $_add_message: (id: string, payload: { name: string; body: string }) => GATEWAY_ENDPOINT.post(`/studio/public/${id}/messages`, payload),
+  $_add_message: (id: string, payload: { name: string; body: string; title?: string; parentId?: string; mediaUrl?: string }) => GATEWAY_ENDPOINT.post(`/studio/public/${id}/messages`, payload),
 }
