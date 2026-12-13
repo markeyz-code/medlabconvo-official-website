@@ -422,3 +422,13 @@ body {
   color: #fff !important;
 }
 .site-btn.site-btn-accent:hover { background: var(--site-brand-deep) !important; }
+
+/* Colored public action buttons inherit the MedLabConvo brand. */
+button[class*='bg-green-600'],
+button[class*='bg-blue-600'],
+button[class*='bg-[#DE6129]'],
+button[class*='bg-[#de6129]'] {
+  background-color: var(--site-brand) !important;
+  border-color: var(--site-brand) !important;
+  color: #fff !important;
+}
