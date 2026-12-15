@@ -84,10 +84,8 @@
       </div>
 
       <div class="mt-12 flex flex-col gap-3 border-t border-white/10 pt-5 text-[10.5px] text-white/40 sm:flex-row sm:items-center sm:justify-between">
-        <p>© {{ new Date().getFullYear() }} MedLabConvo. All rights reserved.</p>
+        <p>© {{ new Date().getFullYear() }} LabiHealth Ambassadors Initiative. All rights reserved.</p>
         <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <span>Global Clinical Research &amp; Diagnostics Ecosystem</span>
-          <span class="hidden h-3 w-px bg-white/15 sm:block" />
           <span class="text-white/55">MedLabConvo Tech</span>
         </div>
       </div>
