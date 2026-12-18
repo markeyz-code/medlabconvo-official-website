@@ -182,7 +182,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, onMounted, computed } from 'vue'
+import { ref, reactive, onMounted, onBeforeUnmount, computed } from 'vue'
 import { useRoute } from 'vue-router'
 import SiteMedia from '@/components/site/SiteMedia.vue'
 import { convostack_api } from '@/api_factory/modules/journo'
@@ -231,7 +231,20 @@ const threadedComments = computed(() => {
   })
 })
 
+const handleCommentAnchor = (event: MouseEvent) => {
+  const target = event.target as Element | null
+  const link = target?.closest?.('a[href="#comments"]') as HTMLAnchorElement | null
+  if (!link) return
+  event.preventDefault()
+  const section = document.getElementById('comments')
+  if (section) {
+    section.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    history.replaceState(null, '', '#comments')
+  }
+}
+
 onMounted(async () => {
+  document.addEventListener('click', handleCommentAnchor)
   // Load profile from storage
   const storedProfile = localStorage.getItem('commenterProfile')
   if (storedProfile) {
@@ -399,4 +412,8 @@ const getEmbedUrl = (url: string) => {
   }
   return url
 }
+
+onBeforeUnmount(() => {
+  document.removeEventListener('click', handleCommentAnchor)
+})
 </script>
