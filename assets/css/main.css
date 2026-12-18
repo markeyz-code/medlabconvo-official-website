@@ -354,6 +354,8 @@ body {
 }
 .article-prose > * + * { margin-top: 1.25rem; }
 .article-prose p { margin: 0; }
+.article-prose > p { margin-top: 1.25rem; }
+.article-prose > p:first-child { margin-top: 0; }
 .article-prose > p + p { margin-top: 1.25rem; }
 .article-prose p:empty { display: none; }
 .article-prose h1,
