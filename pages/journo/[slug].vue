@@ -187,7 +187,7 @@ import { useRoute } from 'vue-router'
 import SiteMedia from '@/components/site/SiteMedia.vue'
 import { convostack_api } from '@/api_factory/modules/journo'
 import { useCustomToast } from '@/composables/core/useCustomToast'
-import shareModal from '@/components/ShareModal.vue'
+import ShareModal from '@/components/ShareModal.vue'
 import CommentProfileModal from '@/components/CommentProfileModal.vue'
 import { generateUtmUrl } from '@/utils/utm'
 import { useHead } from '#imports'
@@ -243,8 +243,22 @@ const handleCommentAnchor = (event: MouseEvent) => {
   }
 }
 
+const handleShareCta = (event: MouseEvent) => {
+  const target = event.target as Element | null
+  const link = target?.closest?.('a.journo-cta') as HTMLAnchorElement | null
+  if (!link) return
+  const href = link.getAttribute('href') || ''
+  const label = (link.textContent || '').trim().toLowerCase()
+  const isShareButton = href === '#share' || label === 'share' || label === 'share this piece' || href.includes('/dashboard/journo/')
+  if (!isShareButton) return
+  event.preventDefault()
+  event.stopPropagation()
+  sharePublication()
+}
+
 onMounted(async () => {
   document.addEventListener('click', handleCommentAnchor)
+  document.addEventListener('click', handleShareCta)
   // Load profile from storage
   const storedProfile = localStorage.getItem('commenterProfile')
   if (storedProfile) {
@@ -364,15 +378,7 @@ const cancelReply = () => { replyTo.value = null }
 const sharePublication = async () => {
   const baseUrl = window.location.origin + window.location.pathname
   shareUrl.value = generateUtmUrl(baseUrl, publication.value?.title || 'convostack')
-  if (navigator.share) {
-    try {
-      await navigator.share({ 
-        title: publication.value?.title || 'Perspective',
-        text: publication.value?.excerpt || '',
-        url: shareUrl.value 
-      })
-    } catch (err) { isShareModalOpen.value = true }
-  } else { isShareModalOpen.value = true }
+  isShareModalOpen.value = true
 }
 
 const formatDate = (date: string) => {
@@ -415,5 +421,6 @@ const getEmbedUrl = (url: string) => {
 
 onBeforeUnmount(() => {
   document.removeEventListener('click', handleCommentAnchor)
+  document.removeEventListener('click', handleShareCta)
 })
 </script>
