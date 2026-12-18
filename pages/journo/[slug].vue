@@ -80,7 +80,7 @@
             </div>
 
             <!-- Comments -->
-            <section v-if="publication.commentsEnabled !== false" class="mt-12 border-t border-[#e4ebf0] pt-8">
+            <section id="comments" v-if="publication.commentsEnabled !== false" class="mt-12 scroll-mt-28 border-t border-[#e4ebf0] pt-8">
               <div class="flex items-center justify-between gap-3">
                 <div>
                   <p class="site-eyebrow">Discourse</p>
@@ -142,7 +142,7 @@
                 <p class="mt-1 text-[10.5px] text-[#8a9ba5]">A considered perspective is always welcome.</p>
               </div>
             </section>
-            <section v-else class="mt-12 border-t border-[#e4ebf0] pt-8">
+            <section id="comments" v-else class="mt-12 scroll-mt-28 border-t border-[#e4ebf0] pt-8">
               <p class="site-eyebrow">Discourse</p>
               <h2 class="mt-2 text-[1.35rem] font-bold tracking-[-0.03em] text-[#0a202b]">Comments are closed.</h2>
               <p class="mt-1.5 text-[12px] leading-6 text-[#5f7482]">Discussion is turned off for this publication.</p>
